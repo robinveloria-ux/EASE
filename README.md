@@ -16,7 +16,7 @@ Open `http://127.0.0.1:8000`. The first run creates an empty database with this 
 
 ## Deploy to Render
 
-The included `render.yaml` configures a Python web service in Singapore and a 1 GB persistent disk. It requires a paid web-service plan and disk; check [Render pricing](https://render.com/pricing) before creating it. In Render, create a Blueprint from this repository and set `EASE_ADMIN_EMAIL` and `EASE_ADMIN_PASSWORD` as secret environment values when prompted. The initial administrator is created only when the persistent database file does not exist.
+The included `render.yaml` configures a free Python web service in Singapore. In Render, create a Blueprint from this repository and set `EASE_ADMIN_EMAIL` and `EASE_ADMIN_PASSWORD` as secret environment values when prompted. The initial administrator is created only when the database file does not exist. The free service uses ephemeral storage: accounts, appointments, and other database changes may be lost after a restart or redeploy. Use persistent storage before relying on this for real users.
 
 ## Features
 
