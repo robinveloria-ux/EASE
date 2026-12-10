@@ -1,6 +1,6 @@
 # EASE
 
-EASE is a multi-user evaluation scheduling application built with Python, JSON, and custom data structures.
+EASE is a web-based academic evaluation scheduling and monitoring platform for the Computer Engineering Department of Batangas State University–The National Engineering University, Alangilan Campus. It uses Python, JSON, and custom data structures.
 
 ## Run locally
 
