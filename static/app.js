@@ -54,7 +54,7 @@ const state = {
   regRole: 'student',
   page: 'dashboard',
   db: { users: [], appointments: [], availability: [], periods: [], notifications: [], valid_emails: [], roster: [], dsa_meta: {} },
-  booking: { adviserId: null, date: '', dateLabel: '', time: '', recs: [] },
+  booking: { adviserId: null, date: '', dateLabel: '', time: '', recs: [], calendarMonth: '' },
   availabilityDraft: null,
   adminTab: 'students',
   adminSearch: '',
@@ -943,6 +943,60 @@ function getNavItems(role) {
 }
 
 // ---------------- STUDENT PAGES ----------------
+function renderBookingCalendar(days) {
+  if (!days.length) return '';
+
+  const sortedDays = days.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const firstMonth = sortedDays[0].date.slice(0, 7);
+  const lastMonth = sortedDays[sortedDays.length - 1].date.slice(0, 7);
+  const selectedMonth = /^\d{4}-\d{2}$/.test(state.booking.calendarMonth)
+    ? state.booking.calendarMonth : '';
+  const monthKey = selectedMonth >= firstMonth && selectedMonth <= lastMonth
+    ? selectedMonth
+    : (state.booking.date ? state.booking.date.slice(0, 7) : firstMonth);
+  state.booking.calendarMonth = monthKey;
+
+  const [year, month] = monthKey.split('-').map(Number);
+  const monthStart = new Date(year, month - 1, 1);
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const firstWeekday = monthStart.getDay();
+  const daysByDate = new Map(sortedDays.map(day => [day.date, day]));
+  const cells = [];
+
+  for (let blank = 0; blank < firstWeekday; blank++) {
+    cells.push('<span class="booking-calendar-day is-empty" aria-hidden="true"></span>');
+  }
+  for (let dayNumber = 1; dayNumber <= daysInMonth; dayNumber++) {
+    const date = localDateKey(new Date(year, month - 1, dayNumber));
+    const day = daysByDate.get(date);
+    if (!day) {
+      cells.push(`<span class="booking-calendar-day is-outside-availability" aria-hidden="true">${dayNumber}</span>`);
+      continue;
+    }
+    const selected = state.booking.date === date;
+    cells.push(`<button type="button" class="booking-calendar-day availability-${day.status} ${selected ? 'selected' : ''}"
+      aria-label="${escapeHtml(day.label)}: ${day.open} open slot(s)" aria-pressed="${selected}" title="${day.open} open slot(s)"
+      onclick="pickDay('${date}')"><span>${dayNumber}</span><span class="availability-dot" aria-hidden="true"></span></button>`);
+  }
+  const trailingBlanks = (7 - (cells.length % 7)) % 7;
+  for (let blank = 0; blank < trailingBlanks; blank++) {
+    cells.push('<span class="booking-calendar-day is-empty" aria-hidden="true"></span>');
+  }
+
+  const monthLabel = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(monthStart);
+  return `<div class="booking-calendar" role="group" aria-label="Choose an appointment date">
+    <div class="booking-calendar-header">
+      <button type="button" class="booking-calendar-nav" aria-label="Previous month" ${monthKey <= firstMonth ? 'disabled' : ''} onclick="changeBookingCalendarMonth(-1)">&lsaquo;</button>
+      <strong>${monthLabel}</strong>
+      <button type="button" class="booking-calendar-nav" aria-label="Next month" ${monthKey >= lastMonth ? 'disabled' : ''} onclick="changeBookingCalendarMonth(1)">&rsaquo;</button>
+    </div>
+    <div class="booking-calendar-grid booking-calendar-weekdays" aria-hidden="true">
+      ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(label => `<span>${label}</span>`).join('')}
+    </div>
+    <div class="booking-calendar-grid">${cells.join('')}</div>
+  </div>`;
+}
+
 function renderStudentPage() {
   const u = state.user;
   const myApts = state.db.appointments.filter(a => a.student_id === u.id);
@@ -1107,12 +1161,8 @@ function renderStudentPage() {
             <div class="static-field">Pre-enrollment Evaluation</div>
           </div>
           <div class="form-group">
-            <label>1. Pick a day</label>
-            <div class="day-pills">
-              ${days.map(d => `<button type="button" class="day-pill availability-${d.status} ${state.booking.date === d.date ? 'selected' : ''}" onclick="pickDay('${d.date}')">
-                <span class="availability-dot" aria-hidden="true"></span>${d.short}
-              </button>`).join('')}
-            </div>
+            <label>1. Choose a date</label>
+            ${renderBookingCalendar(days)}
             ${!bookingPeriod() ? '<p class="empty-state">There is no open evaluation period.</p>' : !days.length ? '<p class="empty-state">No upcoming availability has been published for this adviser. Choose another adviser or check back later.</p>' : ''}
           </div>
           <div class="booking-options-grid">
@@ -2445,13 +2495,22 @@ window.selectAdviser = (id) => {
     state.booking.date = days.length ? days[0].date : '';
     state.booking.dateLabel = days.length ? days[0].label : '';
     state.booking.time = '';
+    state.booking.calendarMonth = state.booking.date ? state.booking.date.slice(0, 7) : '';
   }
+  render();
+};
+window.changeBookingCalendarMonth = (offset) => {
+  const [year, month] = state.booking.calendarMonth.split('-').map(Number);
+  if (!year || !month) return;
+  const nextMonth = new Date(year, month - 1 + Number(offset), 1);
+  state.booking.calendarMonth = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, '0')}`;
   render();
 };
 window.pickDay = (date) => {
   state.booking.date = date;
   state.booking.dateLabel = localDateLabel(date);
   state.booking.time = '';
+  state.booking.calendarMonth = date.slice(0, 7);
   render();
 };
 window.pickTime = (t) => { state.booking.time = t; render(); };
@@ -2460,6 +2519,7 @@ window.useRecommendedSlot = (adviserId, date, time) => {
   state.booking.date = date;
   state.booking.dateLabel = localDateLabel(date);
   state.booking.time = time;
+  state.booking.calendarMonth = date.slice(0, 7);
   render();
 };
 window.setAdminTab = (t) => { state.adminTab = t; render(); };

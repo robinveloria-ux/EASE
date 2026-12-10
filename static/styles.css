@@ -142,6 +142,20 @@ th { font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-
 .day-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
 .day-pill { padding: 10px 16px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; text-align: center; background: var(--surface-alt); min-width: 78px; }
 .day-pill.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+.booking-calendar { margin-bottom: 16px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-alt); }
+.booking-calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.booking-calendar-header strong { font-size: 15px; }
+.booking-calendar-nav { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; font-size: 20px; line-height: 1; }
+.booking-calendar-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+.booking-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.booking-calendar-weekdays { margin-bottom: 6px; color: var(--text-muted); text-align: center; font-size: 11px; font-weight: 700; }
+.booking-calendar-day { min-width: 0; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; }
+button.booking-calendar-day { cursor: pointer; }
+button.booking-calendar-day:hover { border-color: var(--primary); }
+.booking-calendar-day.is-empty, .booking-calendar-day.is-outside-availability { border-color: transparent; background: transparent; }
+.booking-calendar-day.is-outside-availability { color: var(--text-muted); opacity: 0.45; }
+.booking-calendar-day.selected { border-color: var(--primary); background: var(--primary); color: #fff; box-shadow: 0 0 0 2px var(--surface); }
+.booking-calendar-day:focus-visible, .booking-calendar-nav:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
 .slot-btn { padding: 12px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); cursor: pointer; text-align: center; font-weight: 600; font-size: 13px; }
 .slot-btn.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
